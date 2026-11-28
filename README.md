@@ -6,6 +6,8 @@
 
 Token Radar ranks the pre-token protocols of a sealed DefiLlama snapshot by implied launch value — every watchlist protocol covered, plus every other clean pre-token protocol below the floor — each with a concrete farm plan, in a sortable, filterable dashboard with a detail view for every protocol.
 
+v2: 8-step farm plans whose funding, weekly action, points check and risk step follow the protocol's own chain and category; a top-10 and category chart strip above the board; peer context and prev/next in every detail view; the live-token table shows each protocol's mcap/TVL ratio; the filtered view's bars scale to the board-wide max. The value model is unchanged from v1 (radar-2): a shrinkage blend was tried and rejected because one live outlier would have set the whole Risk Curators multiple.
+
 ## Run it
 
 ```sh

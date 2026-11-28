@@ -392,9 +392,73 @@ function secondActionFor(p: SnapshotProtocol, chain: string): string {
   return `Make a second deposit of $25 into ${name} on ${chain} a week later, from the same wallet.`;
 }
 
+/** How the fresh wallet is funded, on the protocol's own chain: an L2 is bridged to, a
+    main chain is sent to directly, and the seed phrase never leaves paper. */
+function fundStepFor(p: SnapshotProtocol, capital: number, chain: string): string {
+  if (['Base', 'Arbitrum', 'Optimism', 'Polygon', 'zkSync Era', 'Linea', 'Scroll', 'Blast', 'Mode'].includes(chain)) {
+    return `Open a fresh wallet, write its seed phrase on paper kept offline, then bridge $${capital} of USDC from Ethereum to ${chain} with the chain's official bridge; keep this wallet only for farming.`;
+  }
+  return `Open a fresh wallet, write its seed phrase on paper kept offline, then send $${capital} of USDC to it on ${chain}; keep this wallet only for farming.`;
+}
+
+/** The weekly action, different for every category: a DEX is traded in, a lender borrows and
+    repays, a curator's vault is topped up when its strategy moves, a prediction market is
+    played once a week. The wallet shows steady, category-shaped use, not one burst. */
+function weeklyActionFor(p: SnapshotProtocol, chain: string): string {
+  const c = (p.category ?? '').toLowerCase();
+  const name = p.name;
+  if (c.includes('dex')) return `Swap $25 through a different ${name} pool on ${chain} each week, so the wallet shows repeated trading instead of one deposit.`;
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) return `Borrow $20 against the supply on ${name} and repay it the following week, then borrow again, so the wallet shows a live credit cycle.`;
+  if (c.includes('curator') || c.includes('allocator') || c.includes('yield') || c.includes('farm') || c.includes('aggregator')) return `Check the ${name} vault's allocation each week and add $25 when the strategy changes, so the wallet tracks the vault instead of sitting idle.`;
+  if (c.includes('rwa')) return `Claim the yield the ${name} asset accrued each week and add it back to the same position.`;
+  if (c.includes('derivative') || c.includes('perpetual') || c.includes('basis')) return `Open one small hedged position on ${name} each week and close last week's, keeping one live hedge at a time.`;
+  if (c.includes('prediction')) return `Place one small position on a new ${name} market each week, and never double the stake on a market you lost.`;
+  if (c.includes('staking') || c.includes('restak')) return `Add a small top-up stake through ${name} each week, so the stake grows in steps instead of one lump.`;
+  if (c.includes('stable')) return `Mint or swap $25 of the stable asset through ${name} each week, from the same wallet.`;
+  if (c.includes('insurance')) return `Review the ${name} cover each week and top it up by $25 before it lapses, so the policy never gaps.`;
+  if (c.includes('payment')) return `Route $25 of payments through ${name} each week and keep the receipts, so the wallet shows steady use.`;
+  if (c.includes('chain')) return `Use ${name}'s own app on ${chain} once a week with $25, so the wallet shows steady use.`;
+  return `Repeat one qualifying action each week, such as a deposit, a swap or a vote, so the wallet shows steady use instead of one burst.`;
+}
+
+/** Where the points live, in the category's own words: a DEX pays for pools, a lender for
+    supply and borrow, a vault for the vaults that pay. The claim rule never changes. */
+function pointsCheckFor(p: SnapshotProtocol): string {
+  const c = (p.category ?? '').toLowerCase();
+  const name = p.name;
+  if (c.includes('dex')) return `Check ${name}'s points or fee-share page from its official site, and note which pools pay points; claim only from the link it publishes.`;
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) return `Check ${name}'s supply and borrow points from its official site, and note which markets pay points; claim only from the link it publishes.`;
+  if (c.includes('curator') || c.includes('allocator') || c.includes('yield') || c.includes('farm') || c.includes('aggregator')) return `Check the ${name} vault's points dashboard from its official site, and note which vaults pay points; claim only from the link it publishes.`;
+  if (c.includes('rwa')) return `Check the ${name} asset's rewards page from its official site, and note the yield already accrued; claim only from the link it publishes.`;
+  if (c.includes('derivative') || c.includes('perpetual') || c.includes('basis')) return `Check ${name}'s trading-points page from its official site, and note the volume counted so far; claim only from the link it publishes.`;
+  if (c.includes('prediction')) return `Check ${name}'s rewards page from its official site, and note the markets already settled; claim only from the link it publishes.`;
+  return `Check the protocol's own points or rewards page from its official site, and claim only from the link it publishes; never pay anyone to claim for you.`;
+}
+
+/** The risk to watch, in the category's own terms: impermanent loss for a DEX, the health
+    factor for a lender, a strategy change for a vault, funding for a perp desk, the peg for a
+    stable asset. Every plan names what would make its farmer stop adding. */
+function riskFor(p: SnapshotProtocol): string {
+  const c = (p.category ?? '').toLowerCase();
+  const name = p.name;
+  if (c.includes('dex')) return `Check the pool's impermanent loss after every big price move: if the pair moved more than 20% against the deposit, shrink the position instead of adding to it.`;
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) return `Check the health factor on ${name} every week: if it falls below 1.5, top up collateral or repay part of the borrow before a liquidation can trigger.`;
+  if (c.includes('curator') || c.includes('allocator') || c.includes('yield') || c.includes('farm') || c.includes('aggregator')) return `Check the ${name} vault's strategy and audit each week: if the strategy changes without notice or TVL falls 30% in a week, withdraw instead of topping up.`;
+  if (c.includes('rwa')) return `Check the ${name} issuer's redemption window and backing report each week: if redemptions pause or backing is unclear, stop adding and plan the exit.`;
+  if (c.includes('derivative') || c.includes('perpetual') || c.includes('basis')) return `Check funding rates and the liquidation price on ${name} before every new position: close the hedge if funding stays above 0.1% a day.`;
+  if (c.includes('prediction')) return `Cap every ${name} market at $25 and never chase a lost market: a lost stake is gone, and doubling it only doubles the loss.`;
+  if (c.includes('staking') || c.includes('restak')) return `Check ${name}'s unstaking delay before you need the funds: if the delay is longer than the hold you planned, unstake early.`;
+  if (c.includes('stable')) return `Check the stable asset's peg on ${name} each week: if it trades more than 2% off peg for a day, stop minting and hold the position.`;
+  if (c.includes('insurance')) return `Check the ${name} policy's exclusions before every claim: a loss the policy does not cover is still your loss.`;
+  return `Check the protocol's audit and TVL trend each week: if TVL falls 30% in a week, unwind in small steps instead of adding.`;
+}
+
 /**
- * A protocol's farm plan: seven steps, each an action with a cost and a time. The plan is derived
- * from the protocol's own record (category, chains, TVL, age), never from a hand-written list.
+ * A protocol's farm plan: eight steps, each an action with a cost and a time. The plan is derived
+ * from the protocol's own record (category, chains, TVL, age), never from a hand-written list:
+ * the funding step follows the chain, the weekly action, the points check and the risk step
+ * follow the category, and only the skeleton — fund, act, act again, repeat weekly, hold,
+ * check points, watch the risk, log and exit — is shared.
  */
 export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
   const chain = chainOf(p);
@@ -403,9 +467,9 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
   const gas = gasNote(chain);
   return [
     {
-      text: `Open a fresh wallet that holds only the funds you plan to farm, and write its seed phrase on paper kept offline.`,
-      cost: 'nothing to set up',
-      time: '5 minutes',
+      text: fundStepFor(p, capital, chain),
+      cost: `$${capital} of capital and ${gas} to move it`,
+      time: '10 minutes to set up',
     },
     {
       text: actionFor(p, capital, chain),
@@ -418,8 +482,8 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
       time: '10 minutes',
     },
     {
-      text: `Repeat one qualifying action each week, such as a deposit, a swap or a vote, so the wallet shows steady use instead of one burst.`,
-      cost: `${gas} a week`,
+      text: weeklyActionFor(p, chain),
+      cost: `$20 to $25 of capital and ${gas} a week`,
       time: '10 minutes a week',
     },
     {
@@ -428,9 +492,14 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
       time: `${hold} days`,
     },
     {
-      text: `Check the protocol's own points or rewards page from its official site, and claim only from the link it publishes; never pay anyone to claim for you.`,
+      text: pointsCheckFor(p),
       cost: 'no fee to check',
       time: '10 minutes',
+    },
+    {
+      text: riskFor(p),
+      cost: 'no fee to check',
+      time: '10 minutes a week',
     },
     {
       text: `Log the wallet, the dates and every transaction hash, then plan the exit: unwind in small steps and bridge back to ${chain}'s main asset.`,

@@ -1,4 +1,4 @@
-// Token Radar's entrypoint (Node 22, standard library only).
+// Token Radar's entrypoint (Node 22, standard library only) — v2 revision.
 //
 // It reads the sealed snapshot from /input/snapshot.json (or --input <file|dir>), scores every
 // clean pre-token protocol with the model in lib/model.ts, writes the ranked board to

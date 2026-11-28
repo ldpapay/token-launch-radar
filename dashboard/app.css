@@ -76,7 +76,15 @@ a { color: var(--accent); }
 .tabs button[aria-pressed="true"] { background: var(--accent); color: #06210f; font-weight: 600; }
 .count { margin-left: auto; color: var(--muted); font-size: 13px; align-self: center; }
 
-.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-panel); overflow: hidden; }
+.charts { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: var(--step-4); margin-bottom: var(--step-4); }
+.chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-panel); padding: var(--step-4) var(--step-5); }
+.chart-card h2 { font-size: 15px; margin-bottom: var(--step-3); }
+.chart-row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(80px, 1.4fr) 74px; align-items: center; gap: var(--step-3); padding: 3px 0; }
+.chart-name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chart-row .num { text-align: right; font-size: 13px; }
+.bar.wide { width: 100%; }
+.pager { display: flex; justify-content: space-between; gap: var(--step-3); margin-top: var(--step-3); }
+.pager .button { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { padding: 11px var(--step-3); border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
@@ -139,8 +147,9 @@ tbody tr[data-watchlist="true"] td:first-child { box-shadow: inset 3px 0 0 var(-
 .equation b { font-weight: 600; }
 .meter { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 2px; }
 .meter i { display: block; height: 100%; background: var(--accent); }
-.steps { margin: 0; padding-left: var(--step-5); display: grid; gap: var(--step-3); }
-.steps li { padding-left: var(--step-1); }
+.steps { margin: 0; padding-left: var(--step-5); }
+.steps li { padding-left: var(--step-1); margin-bottom: var(--step-3); }
+.steps li:last-child { margin-bottom: 0; }
 .steps li::marker { color: var(--accent); font-family: var(--font-num); }
 .steps b { display: block; font-weight: 500; }
 .cost { color: var(--muted); font-size: 12px; font-family: var(--font-num); }

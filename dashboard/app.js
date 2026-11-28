@@ -135,18 +135,64 @@
     if (s.length < 20) s = s + " Hold the position and check the protocol's own page.";
     return s;
   }
+  function fundStepFor(p, capital, chain) {
+    if (['Base', 'Arbitrum', 'Optimism', 'Polygon', 'zkSync Era', 'Linea', 'Scroll', 'Blast', 'Mode'].indexOf(chain) >= 0) return 'Open a fresh wallet, write its seed phrase on paper kept offline, then bridge $' + capital + " of USDC from Ethereum to " + chain + " with the chain's official bridge; keep this wallet only for farming.";
+    return 'Open a fresh wallet, write its seed phrase on paper kept offline, then send $' + capital + ' of USDC to it on ' + chain + '; keep this wallet only for farming.';
+  }
+  function weeklyActionFor(p, chain) {
+    var c = (p.category || '').toLowerCase();
+    var name = p.name;
+    if (c.indexOf('dex') >= 0) return 'Swap $25 through a different ' + name + ' pool on ' + chain + ' each week, so the wallet shows repeated trading instead of one deposit.';
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'Borrow $20 against the supply on ' + name + ' and repay it the following week, then borrow again, so the wallet shows a live credit cycle.';
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('yield') >= 0 || c.indexOf('farm') >= 0 || c.indexOf('aggregator') >= 0) return "Check the " + name + " vault's allocation each week and add $25 when the strategy changes, so the wallet tracks the vault instead of sitting idle.";
+    if (c.indexOf('rwa') >= 0) return 'Claim the yield the ' + name + ' asset accrued each week and add it back to the same position.';
+    if (c.indexOf('derivative') >= 0 || c.indexOf('perpetual') >= 0 || c.indexOf('basis') >= 0) return 'Open one small hedged position on ' + name + " each week and close last week's, keeping one live hedge at a time.";
+    if (c.indexOf('prediction') >= 0) return 'Place one small position on a new ' + name + ' market each week, and never double the stake on a market you lost.';
+    if (c.indexOf('staking') >= 0 || c.indexOf('restak') >= 0) return 'Add a small top-up stake through ' + name + ' each week, so the stake grows in steps instead of one lump.';
+    if (c.indexOf('stable') >= 0) return 'Mint or swap $25 of the stable asset through ' + name + ' each week, from the same wallet.';
+    if (c.indexOf('insurance') >= 0) return 'Review the ' + name + ' cover each week and top it up by $25 before it lapses, so the policy never gaps.';
+    if (c.indexOf('payment') >= 0) return 'Route $25 of payments through ' + name + ' each week and keep the receipts, so the wallet shows steady use.';
+    if (c.indexOf('chain') >= 0) return "Use " + name + "'s own app on " + chain + ' once a week with $25, so the wallet shows steady use.';
+    return 'Repeat one qualifying action each week, such as a deposit, a swap or a vote, so the wallet shows steady use instead of one burst.';
+  }
+  function pointsCheckFor(p) {
+    var c = (p.category || '').toLowerCase();
+    var name = p.name;
+    if (c.indexOf('dex') >= 0) return "Check " + name + "'s points or fee-share page from its official site, and note which pools pay points; claim only from the link it publishes.";
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return "Check " + name + "'s supply and borrow points from its official site, and note which markets pay points; claim only from the link it publishes.";
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('yield') >= 0 || c.indexOf('farm') >= 0 || c.indexOf('aggregator') >= 0) return "Check the " + name + " vault's points dashboard from its official site, and note which vaults pay points; claim only from the link it publishes.";
+    if (c.indexOf('rwa') >= 0) return "Check the " + name + " asset's rewards page from its official site, and note the yield already accrued; claim only from the link it publishes.";
+    if (c.indexOf('derivative') >= 0 || c.indexOf('perpetual') >= 0 || c.indexOf('basis') >= 0) return "Check " + name + "'s trading-points page from its official site, and note the volume counted so far; claim only from the link it publishes.";
+    if (c.indexOf('prediction') >= 0) return "Check " + name + "'s rewards page from its official site, and note the markets already settled; claim only from the link it publishes.";
+    return "Check the protocol's own points or rewards page from its official site, and claim only from the link it publishes; never pay anyone to claim for you.";
+  }
+  function riskFor(p) {
+    var c = (p.category || '').toLowerCase();
+    var name = p.name;
+    if (c.indexOf('dex') >= 0) return "Check the pool's impermanent loss after every big price move: if the pair moved more than 20% against the deposit, shrink the position instead of adding to it.";
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'Check the health factor on ' + name + ' every week: if it falls below 1.5, top up collateral or repay part of the borrow before a liquidation can trigger.';
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('yield') >= 0 || c.indexOf('farm') >= 0 || c.indexOf('aggregator') >= 0) return "Check the " + name + " vault's strategy and audit each week: if the strategy changes without notice or TVL falls 30% in a week, withdraw instead of topping up.";
+    if (c.indexOf('rwa') >= 0) return "Check the " + name + " issuer's redemption window and backing report each week: if redemptions pause or backing is unclear, stop adding and plan the exit.";
+    if (c.indexOf('derivative') >= 0 || c.indexOf('perpetual') >= 0 || c.indexOf('basis') >= 0) return 'Check funding rates and the liquidation price on ' + name + ' before every new position: close the hedge if funding stays above 0.1% a day.';
+    if (c.indexOf('prediction') >= 0) return 'Cap every ' + name + ' market at $25 and never chase a lost market: a lost stake is gone, and doubling it only doubles the loss.';
+    if (c.indexOf('staking') >= 0 || c.indexOf('restak') >= 0) return "Check " + name + "'s unstaking delay before you need the funds: if the delay is longer than the hold you planned, unstake early.";
+    if (c.indexOf('stable') >= 0) return "Check the stable asset's peg on " + name + " each week: if it trades more than 2% off peg for a day, stop minting and hold the position.";
+    if (c.indexOf('insurance') >= 0) return "Check the " + name + " policy's exclusions before every claim: a loss the policy does not cover is still your loss.";
+    return "Check the protocol's audit and TVL trend each week: if TVL falls 30% in a week, unwind in small steps instead of adding.";
+  }
   function farmSteps(p) {
     var chain = chainOf(p);
     var capital = capitalFor(p);
     var hold = holdDaysFor(p.age_days);
     var gas = gasNote(chain);
     return [
-      { text: 'Open a fresh wallet that holds only the funds you plan to farm, and write its seed phrase on paper kept offline.', cost: 'nothing to set up', time: '5 minutes' },
+      { text: fundStepFor(p, capital, chain), cost: '$' + capital + ' of capital and ' + gas + ' to move it', time: '10 minutes to set up' },
       { text: actionFor(p, capital, chain), cost: '$' + capital + ' of capital and ' + gas, time: '15 minutes to set up' },
       { text: secondActionFor(p, chain), cost: '$20 to $25 of capital and ' + gas, time: '10 minutes' },
-      { text: 'Repeat one qualifying action each week, such as a deposit, a swap or a vote, so the wallet shows steady use instead of one burst.', cost: gas + ' a week', time: '10 minutes a week' },
+      { text: weeklyActionFor(p, chain), cost: '$20 to $25 of capital and ' + gas + ' a week', time: '10 minutes a week' },
       { text: 'Hold the position for at least ' + hold + ' days so the activity spans more than one snapshot window.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
-      { text: "Check the protocol's own points or rewards page from its official site, and claim only from the link it publishes; never pay anyone to claim for you.", cost: 'no fee to check', time: '10 minutes' },
+      { text: pointsCheckFor(p), cost: 'no fee to check', time: '10 minutes' },
+      { text: riskFor(p), cost: 'no fee to check', time: '10 minutes a week' },
       { text: 'Log the wallet, the dates and every transaction hash, then plan the exit: unwind in small steps and bridge back to ' + chain + "'s main asset.", cost: 'nothing but the log', time: '5 minutes to log' }
     ].map(stepText);
   }
@@ -281,6 +327,41 @@
     );
   }
 
+  function chartStrip() {
+    var top = DATA.rows.slice(0, 10);
+    var max = top.length ? top[0].implied_value_usd : 1;
+    var cats = {};
+    DATA.rows.forEach(function (r) {
+      var k = r.category || 'Other';
+      if (!cats[k]) cats[k] = { n: 0, sum: 0 };
+      cats[k].n += 1;
+      cats[k].sum += r.implied_value_usd;
+    });
+    var catList = Object.keys(cats).map(function (k) { return { name: k, n: cats[k].n, sum: cats[k].sum }; })
+      .sort(function (a, b) { return b.sum - a.sum; }).slice(0, 6);
+    var catMax = catList.length ? catList[0].sum : 1;
+    return el('section', { class: 'charts', 'aria-label': 'Top protocols and categories at a glance' },
+      el('div', { class: 'chart-card' },
+        el('h2', { text: 'Top 10 by implied value' }),
+        top.map(function (r) {
+          return el('div', { class: 'chart-row' },
+            el('span', { class: 'chart-name', text: r.rank + '. ' + r.name }),
+            el('div', { class: 'bar wide', 'aria-hidden': 'true' }, el('i', { style: 'width:' + Math.max(3, Math.round((r.implied_value_usd / max) * 100)) + '%' })),
+            el('span', { class: 'num', text: fmtUsd(r.implied_value_usd) }));
+        })
+      ),
+      el('div', { class: 'chart-card' },
+        el('h2', { text: 'Implied value by category' }),
+        catList.map(function (c) {
+          return el('div', { class: 'chart-row' },
+            el('span', { class: 'chart-name', text: c.name + ' (' + c.n + ')' }),
+            el('div', { class: 'bar wide', 'aria-hidden': 'true' }, el('i', { style: 'width:' + Math.max(3, Math.round((c.sum / catMax) * 100)) + '%' })),
+            el('span', { class: 'num', text: fmtUsd(c.sum) }));
+        })
+      )
+    );
+  }
+
   function boardTable() {
     var list = sortedRows(rows());
     if (list.length === 0) {
@@ -290,7 +371,7 @@
         el('button', { class: 'button primary', type: 'button', text: 'Clear filters', onclick: function () { state.q = ''; state.category = 'all'; state.chain = 'all'; state.watchlistOnly = false; state.minTvl = 0; writeHash(); render(); } })
       ));
     }
-    var max = list[0].implied_value_usd || 1;
+    var max = DATA.rows.length ? DATA.rows[0].implied_value_usd || 1 : 1;
     var tbody = el('tbody');
     list.forEach(function (r) {
       var growth = r.change_7d === null ? 'n/a' : fmtPct(r.change_7d);
@@ -346,6 +427,7 @@
         el('td', { class: 'num', text: fmtUsd(r.tvl_usd) }),
         el('td', { class: 'num ' + (r.change_7d !== null && r.change_7d >= 0 ? 'pos' : 'neg'), text: fmtPct(r.change_7d) }),
         el('td', { class: 'num', text: fmtUsd(r.mcap_usd) }),
+        el('td', { class: 'num', text: (r.mcap_usd && r.tvl_usd) ? (r.mcap_usd / r.tvl_usd).toFixed(2) + 'x' : 'n/a' }),
         el('td', null, el('span', { class: 'badge live', text: 'already trades' }))
       ));
     });
@@ -353,7 +435,7 @@
       el('div', { class: 'table-wrap' },
         el('table', null,
           el('caption', { class: 'sub', text: 'Token live: these protocols already trade, so their market cap is a fact, not a model. They are set aside from the pre-token ranking — and their market-cap/TVL ratios are what price the pre-token categories.' }),
-          el('thead', null, el('tr', null, el('th', { scope: 'col', text: 'Status' }), el('th', { scope: 'col', text: 'Protocol' }), el('th', { scope: 'col', text: 'TVL' }), el('th', { scope: 'col', text: '7d' }), el('th', { scope: 'col', text: 'Market cap' }), el('th', { scope: 'col', text: 'Token' }))),
+          el('thead', null, el('tr', null, el('th', { scope: 'col', text: 'Status' }), el('th', { scope: 'col', text: 'Protocol' }), el('th', { scope: 'col', text: 'TVL' }), el('th', { scope: 'col', text: '7d' }), el('th', { scope: 'col', text: 'Market cap' }), el('th', { scope: 'col', text: 'Mcap / TVL' }), el('th', { scope: 'col', text: 'Token' }))),
           tbody
         )
       )
@@ -386,7 +468,7 @@
         ' x (' + m.maturity_floor + ' + min(age_days, ' + m.maturity_days + ') / ' + m.maturity_days + ' x ' + m.maturity_range + ')',
         ' x (1 + min(chains - 1, ' + m.breadth_max_chains + ') x ' + m.breadth_per_chain + ') )'
       ),
-      el('p', { class: 'sub', text: 'categoryMultiple is the median market-cap / TVL of the live-token protocols in the same category, taken from this snapshot: 5 or more live protocols use their own median, 3-4 blend it with the global median, fewer use the global median. The multiple is clamped to ' + m.multiple_floor + ' - ' + m.multiple_cap + '. Age is the time since the protocol was first listed, the best record of how long it has run with no token; an unlisted age counts as ' + m.unknown_age_days + ' days.' }),
+      el('p', { class: 'sub', text: 'categoryMultiple is the median market-cap / TVL of the live-token protocols in the same category, taken from this snapshot: 5 or more live protocols use their own median, 3-4 blend it with the global median, fewer use the global median, so one thin category cannot set the price from a single outlier. The multiple is clamped to ' + m.multiple_floor + ' - ' + m.multiple_cap + '. Age is the time since the protocol was first listed, the best record of how long it has run with no token; an unlisted age counts as ' + m.unknown_age_days + ' days.' }),
       el('h3', { text: 'Try the model: move a weight, watch the top 5 move' }),
       el('div', { class: 'sandbox' },
         el('label', null, 'Growth weight ', el('output', { text: state.sandbox.growth.toFixed(2) }), growthSlider),
@@ -455,6 +537,26 @@
       el('div', { class: 'meter', 'aria-hidden': 'true' }, el('i', { style: 'width:' + Math.max(4, Math.round((row.implied_value_usd / (DATA.rows[0].implied_value_usd || 1)) * 100)) + '%' })),
       el('p', { class: 'sub', text: 'Model ' + DATA.model_version + ': the same function scores every protocol. The page recomputes this row as ' + fmtUsd(recomputed) + (recomputed === row.implied_value_usd ? ', the same number board.json carries.' : ', which differs from the board: the data would be stale.') + ' This is an estimate, not a price.' })
     ));
+    var peers = DATA.rows.filter(function (x) { return (x.category || 'Other') === (row.category || 'Other'); });
+    var catRank = peers.indexOf(row) + 1;
+    var catValues = peers.map(function (x) { return x.implied_value_usd; }).sort(function (a, b) { return a - b; });
+    var catMedian = catValues.length % 2 ? catValues[Math.floor(catValues.length / 2)] : (catValues[catValues.length / 2 - 1] + catValues[catValues.length / 2]) / 2;
+    var catTotal = peers.reduce(function (s, x) { return s + x.implied_value_usd; }, 0);
+    var prevRow = null, nextRow = null;
+    DATA.rows.forEach(function (x) { if (x.rank === row.rank - 1) prevRow = x; if (x.rank === row.rank + 1) nextRow = x; });
+    detail.appendChild(el('section', { class: 'detail-section' },
+      el('h3', { text: 'Where it stands' }),
+      el('div', { class: 'equation' },
+        el('div', null, el('span', { text: 'Rank in ' + (row.category || 'Other') }), el('b', { class: 'num', text: '#' + catRank + ' of ' + peers.length })),
+        el('div', null, el('span', { text: 'Category median implied value' }), el('b', { class: 'num', text: fmtUsd(catMedian) })),
+        el('div', null, el('span', { text: 'Share of its category' }), el('b', { class: 'num', text: (100 * row.implied_value_usd / catTotal).toFixed(1) + '%' })),
+        el('div', null, el('span', { text: 'Share of the whole board' }), el('b', { class: 'num', text: (100 * row.implied_value_usd / DATA.total_implied_usd).toFixed(1) + '%' }))
+      ),
+      el('div', { class: 'pager' },
+        prevRow ? el('button', { class: 'button', type: 'button', text: '← #' + prevRow.rank + ' ' + prevRow.name, onclick: function () { openDetail(prevRow.slug); } }) : el('span', { class: 'sub', text: 'Top of the board' }),
+        nextRow ? el('button', { class: 'button', type: 'button', text: '#' + nextRow.rank + ' ' + nextRow.name + ' →', onclick: function () { openDetail(nextRow.slug); } }) : el('span', { class: 'sub', text: 'Bottom of the board' })
+      )
+    ));
     detail.appendChild(el('section', { class: 'detail-section' },
       el('h3', { text: 'Farm plan' }),
       el('ol', { class: 'steps' }, steps.map(function (s) {
@@ -482,6 +584,7 @@
     shell.appendChild(header());
     shell.appendChild(lede());
     shell.appendChild(controls());
+    if (state.tab === 'board') shell.appendChild(chartStrip());
     if (state.tab === 'board') shell.appendChild(boardTable());
     else if (state.tab === 'live') shell.appendChild(liveTable());
     else shell.appendChild(modelPanel());
